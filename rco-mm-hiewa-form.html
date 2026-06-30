@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MM Hiewa Retail Customer Order</title>
+  <style>
+    * { box-sizing:border-box; }
+    :root { --blue:#1665d8; --ink:#172033; --muted:#697386; }
+    body { margin:0; background:#edf1f6; color:var(--ink); font-family:Arial,"Noto Sans SC",sans-serif; }
+    .app { display:grid; grid-template-columns:370px minmax(600px, 794px); justify-content:center; align-items:start; gap:26px; padding:26px; }
+    .panel { position:sticky; top:26px; background:#fff; padding:23px; border-radius:16px; box-shadow:0 10px 32px rgba(27,39,63,.12); }
+    h1 { font-size:21px; margin:0 0 7px; }
+    .intro { margin:0 0 20px; color:var(--muted); font-size:13px; line-height:1.55; }
+    label { display:block; font-size:13px; font-weight:700; margin:14px 0 6px; }
+    input, textarea { width:100%; padding:10px 11px; border:1px solid #cbd3df; border-radius:9px; font:inherit; outline:none; }
+    textarea { min-height:78px; resize:vertical; }
+    input:focus, textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(22,101,216,.12); }
+    .buttons { display:flex; gap:9px; margin-top:20px; }
+    button { border:0; border-radius:9px; padding:12px 15px; font-weight:750; cursor:pointer; }
+    #print { flex:1; background:var(--blue); color:#fff; }
+    #clear { background:#ebeff5; color:var(--ink); }
+    .tip { color:var(--muted); font-size:11px; line-height:1.5; margin:11px 0 0; }
+    .accessory-row { display:grid; grid-template-columns:1fr 105px 34px; gap:7px; margin-top:7px; }
+    .accessory-row button { padding:0; background:#f4e8e8; color:#a23232; font-size:18px; }
+    .add-accessory { width:100%; margin-top:8px; background:#eaf1ff; color:#1557b0; }
+    .total-card { display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding:14px; border-radius:10px; background:#edf4ff; }
+    .total-card span { font-size:12px; color:var(--muted); }
+    .total-card strong { color:var(--blue); font-size:20px; }
+    .page-wrap { overflow:auto; box-shadow:0 12px 35px rgba(24,37,61,.15); }
+    .page { position:relative; width:794px; height:1123px; background:#fff; overflow:hidden; }
+    .template { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; }
+    .value { position:absolute; z-index:2; font-family:Arial,sans-serif; color:#0645ad; font-size:10px; font-weight:700; line-height:1.3; white-space:pre-wrap; overflow:hidden; }
+    .name-address { left:4.0%; top:12.3%; width:50.1%; height:8.7%; font-size:11px; background:rgba(255,255,255,.94); padding:3px 4px; }
+    .ic { left:15.9%; top:20.1%; width:35.7%; height:1.6%; background:#fff; padding:1px 3px; }
+    .email { left:15.9%; top:22.35%; width:35.7%; height:1.6%; background:#fff; padding:1px 3px; }
+    .phone { left:15.9%; top:24.65%; width:35.7%; height:1.6%; background:#fff; padding:1px 3px; }
+    .date { left:75.4%; top:11.2%; width:17%; height:1.45%; background:#fff; padding:1px 3px; }
+    .model { left:70.6%; top:16.9%; width:24.2%; height:1.7%; background:#fff; padding:1px 3px; }
+    .model-code { left:70.6%; top:14.6%; width:24.2%; height:1.7%; background:#fff; padding:1px 3px; }
+    .color-code { left:70.6%; top:19.2%; width:24.2%; height:1.7%; background:#fff; padding:1px 3px; }
+    .color-name { left:70.6%; top:21.5%; width:24.2%; height:1.7%; background:#fff; padding:1px 3px; }
+    .year-manufacture { left:70.6%; top:23.85%; width:24.2%; height:1.7%; background:#fff; padding:1px 3px; }
+    .hire-tenure { left:70.6%; top:30.2%; width:13%; height:1.55%; background:#fff; padding:1px 3px; }
+    .remarks { left:56.8%; top:54.25%; width:39%; height:11.65%; background:rgba(255,255,255,.96); padding:3px 5px; font-size:9.5px; }
+    .price { left:39.1%; top:32.0%; width:15.5%; height:1.7%; background:#fff; text-align:right; padding:2px 5px; font-size:10.5px; }
+    .accessories-output { left:5.8%; top:40.6%; width:48.3%; height:10.2%; background:rgba(255,255,255,.96); padding:2px 4px; font-size:9.5px; }
+    .insurance { left:39.1%; top:66.1%; width:15.5%; height:1.55%; background:#fff; text-align:right; padding:1px 5px; }
+    .total { left:39.1%; top:68.3%; width:15.5%; height:1.55%; background:#fff; text-align:right; padding:1px 5px; }
+    .registration-fee { left:39.1%; top:57.45%; width:15.5%; height:1.45%; background:#fff; text-align:right; padding:1px 5px; }
+    .ownership-fee { left:39.1%; top:59.45%; width:15.5%; height:1.45%; background:#fff; text-align:right; padding:1px 5px; }
+    .road-tax { left:39.1%; top:61.35%; width:15.5%; height:1.45%; background:#fff; text-align:right; padding:1px 5px; }
+    .puspakom { left:39.1%; top:63.25%; width:15.5%; height:1.45%; background:#fff; text-align:right; padding:1px 5px; }
+    .other-charges { left:39.1%; top:64.9%; width:15.5%; height:1.35%; background:#fff; text-align:right; padding:1px 5px; }
+    .booking-fee { left:39.1%; top:79.2%; width:15.5%; height:1.35%; background:#fff; text-align:right; padding:1px 5px; }
+    .amount-due { left:39.1%; top:81.25%; width:15.5%; height:1.35%; background:#fff; text-align:right; padding:1px 5px; }
+    @page { size:A4; margin:0; }
+    @media (max-width:1050px) { .app { grid-template-columns:1fr; } .panel { position:static; } }
+    @media print {
+      body { background:#fff; }
+      .panel { display:none !important; }
+      .app { display:block; padding:0; }
+      .page-wrap { box-shadow:none; overflow:visible; }
+      .page { width:210mm; height:297mm; }
+      .value { color:#0645ad !important; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="panel">
+      <h1>Retail Customer Order</h1>
+      <p class="intro">填写资料后会自动套入 MM Hiewa 原表。右边是打印预览。</p>
+
+      <label for="name">姓名 / Customer Name</label>
+      <input id="name" autocomplete="name" placeholder="例如：Tan Wei Ming">
+
+      <label for="ic">IC / NRIC No.</label>
+      <input id="ic" placeholder="例如：900101-14-5678">
+
+      <label for="phone">联系号码 / Tel & Mobile No.</label>
+      <input id="phone" type="tel" autocomplete="tel" placeholder="例如：012-345 6789">
+
+      <label for="email">Email Address</label>
+      <input id="email" type="email" autocomplete="email" placeholder="例如：customer@email.com">
+
+      <label for="address">地址 / Address</label>
+      <textarea id="address" autocomplete="street-address" placeholder="输入完整地址"></textarea>
+
+      <label for="model">车款 / Make & Model</label>
+      <input id="model" placeholder="例如：Toyota Vios 1.5G AT">
+
+      <label for="modelCode">车款代码 / Model Code</label>
+      <input id="modelCode" placeholder="例如：NSP151R-AEXGKT">
+
+      <label for="colorName">颜色 / Color Name</label>
+      <input id="colorName" placeholder="例如：Platinum White Pearl">
+
+      <label for="colorCode">颜色代码 / Color Code</label>
+      <input id="colorCode" placeholder="例如：089">
+
+      <label for="yearManufacture">Year Manufacture / 制造年份</label>
+      <input id="yearManufacture" inputmode="numeric" placeholder="例如：2026">
+
+      <label for="hireTenure">Hire Purchase Tenure / 贷款期限（月）</label>
+      <input id="hireTenure" inputmode="numeric" placeholder="例如：84">
+
+      <label>Accessories / 配件</label>
+      <div id="accessoryList"></div>
+      <button class="add-accessory" id="addAccessory" type="button">＋ 添加配件</button>
+
+      <label for="price">车价费用 / Selling Price (RM)</label>
+      <input id="price" inputmode="decimal" placeholder="例如：89900">
+
+      <label for="insurance">保险费用 / Insurance Premium (RM)</label>
+      <input id="insurance" inputmode="decimal" placeholder="例如：2500">
+
+      <label for="registrationFee">Registration Fee (RM)</label>
+      <input id="registrationFee" inputmode="decimal" placeholder="例如：300">
+
+      <label for="ownershipFee">Ownership Endorsement Fee (RM)</label>
+      <input id="ownershipFee" inputmode="decimal" placeholder="例如：50">
+
+      <label for="roadTax">Road Tax / Haulage Permit Fee (RM)</label>
+      <input id="roadTax" inputmode="decimal" placeholder="例如：90">
+
+      <label for="puspakom">Puspakom Inspection Fee (RM)</label>
+      <input id="puspakom" inputmode="decimal" placeholder="例如：30">
+
+      <label for="otherCharges">Handling / Transport / Other Charges (RM)</label>
+      <input id="otherCharges" inputmode="decimal" placeholder="例如：500">
+
+      <label for="bookingFee">Booking Fee — 扣除 (RM)</label>
+      <input id="bookingFee" inputmode="decimal" placeholder="例如：1000">
+
+      <label for="dateInput">日期 / Date</label>
+      <input id="dateInput" type="date">
+
+      <label for="remarks">Remarks / 备注</label>
+      <textarea id="remarks" placeholder="输入需要显示在订单上的备注"></textarea>
+
+      <div class="total-card"><span>总价金额 / Total Sales Price</span><strong id="calculatedTotal">RM 0.00</strong></div>
+      <div class="total-card"><span>扣除 Booking Fee 后应付</span><strong id="calculatedDue">RM 0.00</strong></div>
+
+      <div class="buttons">
+        <button id="clear" type="button">清空</button>
+        <button id="print" type="button">生成 PDF</button>
+      </div>
+      <p class="tip">打印窗口请选择“另存为 PDF / Save as PDF”，纸张使用 A4、缩放 100%，并关闭页眉和页脚。</p>
+    </section>
+
+    <div class="page-wrap">
+      <article class="page" aria-label="Retail Customer Order preview">
+        <img class="template" src="rco-mm-hiewa-blank.png" alt="MM Hiewa Retail Customer Order blank form">
+        <div class="value name-address" data-out="nameAddress"></div>
+        <div class="value ic" data-out="ic"></div>
+        <div class="value email" data-out="email"></div>
+        <div class="value phone" data-out="phone"></div>
+        <div class="value date" data-out="date"></div>
+        <div class="value model" data-out="model"></div>
+        <div class="value model-code" data-out="modelCode"></div>
+        <div class="value color-code" data-out="colorCode"></div>
+        <div class="value color-name" data-out="colorName"></div>
+        <div class="value year-manufacture" data-out="yearManufacture"></div>
+        <div class="value hire-tenure" data-out="hireTenure"></div>
+        <div class="value remarks" data-out="remarks"></div>
+        <div class="value price" data-out="price"></div>
+        <div class="value accessories-output" data-out="accessories"></div>
+        <div class="value insurance" data-out="insurance"></div>
+        <div class="value total" data-out="total"></div>
+        <div class="value registration-fee" data-out="registrationFee"></div>
+        <div class="value ownership-fee" data-out="ownershipFee"></div>
+        <div class="value road-tax" data-out="roadTax"></div>
+        <div class="value puspakom" data-out="puspakom"></div>
+        <div class="value other-charges" data-out="otherCharges"></div>
+        <div class="value booking-fee" data-out="bookingFee"></div>
+        <div class="value amount-due" data-out="amountDue"></div>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const out = key => document.querySelector(`[data-out="${key}"]`);
+    const today = new Date();
+    const localISO = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    $('dateInput').value = localISO;
+
+    const moneyValue = id => Number($(id).value.replace(/[^0-9.]/g, '')) || 0;
+    const formatMoney = amount => amount.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+    function addAccessory(name = '', price = '') {
+      const row = document.createElement('div');
+      row.className = 'accessory-row';
+      row.innerHTML = `<input class="acc-name" placeholder="配件名称" value="${name}"><input class="acc-price" inputmode="decimal" placeholder="RM" value="${price}"><button type="button" aria-label="删除配件">×</button>`;
+      row.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
+      row.querySelector('button').addEventListener('click', () => { row.remove(); render(); });
+      $('accessoryList').appendChild(row);
+      render();
+    }
+
+    function render() {
+      const name = $('name').value.trim();
+      const address = $('address').value.trim();
+      out('nameAddress').textContent = [name, address].filter(Boolean).join('\n');
+      out('ic').textContent = $('ic').value.trim();
+      out('phone').textContent = $('phone').value.trim();
+      out('email').textContent = $('email').value.trim();
+      out('model').textContent = $('model').value.trim();
+      out('modelCode').textContent = $('modelCode').value.trim();
+      out('colorName').textContent = $('colorName').value.trim();
+      out('colorCode').textContent = $('colorCode').value.trim();
+      out('yearManufacture').textContent = $('yearManufacture').value.trim();
+      const tenure = $('hireTenure').value.trim();
+      out('hireTenure').textContent = tenure ? `${tenure} months` : '';
+      out('remarks').textContent = $('remarks').value.trim();
+      const vehiclePrice = moneyValue('price');
+      const insurance = moneyValue('insurance');
+      const registrationFee = moneyValue('registrationFee');
+      const ownershipFee = moneyValue('ownershipFee');
+      const roadTax = moneyValue('roadTax');
+      const puspakom = moneyValue('puspakom');
+      const otherCharges = moneyValue('otherCharges');
+      const bookingFee = moneyValue('bookingFee');
+      out('price').textContent = vehiclePrice ? formatMoney(vehiclePrice) : '';
+      out('insurance').textContent = insurance ? formatMoney(insurance) : '';
+      out('registrationFee').textContent = registrationFee ? formatMoney(registrationFee) : '';
+      out('ownershipFee').textContent = ownershipFee ? formatMoney(ownershipFee) : '';
+      out('roadTax').textContent = roadTax ? formatMoney(roadTax) : '';
+      out('puspakom').textContent = puspakom ? formatMoney(puspakom) : '';
+      out('otherCharges').textContent = otherCharges ? formatMoney(otherCharges) : '';
+      out('bookingFee').textContent = bookingFee ? formatMoney(bookingFee) : '';
+      const accessories = [...document.querySelectorAll('.accessory-row')].map(row => ({
+        name: row.querySelector('.acc-name').value.trim(),
+        price: Number(row.querySelector('.acc-price').value.replace(/[^0-9.]/g, '')) || 0
+      })).filter(item => item.name || item.price);
+      const accessoryTotal = accessories.reduce((sum, item) => sum + item.price, 0);
+      out('accessories').textContent = accessories.map(item => `${item.name || 'Accessory'}${item.price ? `                                      RM ${formatMoney(item.price)}` : ''}`).join('\n\n');
+      const total = vehiclePrice + insurance + accessoryTotal + registrationFee + ownershipFee + roadTax + puspakom + otherCharges;
+      const amountDue = Math.max(0, total - bookingFee);
+      out('total').textContent = total ? formatMoney(total) : '';
+      out('amountDue').textContent = amountDue ? formatMoney(amountDue) : '';
+      $('calculatedTotal').textContent = `RM ${formatMoney(total)}`;
+      $('calculatedDue').textContent = `RM ${formatMoney(amountDue)}`;
+      const d = $('dateInput').value ? new Date(`${$('dateInput').value}T00:00:00`) : null;
+      out('date').textContent = d ? `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}` : '';
+    }
+
+    document.querySelectorAll('input, textarea').forEach(el => el.addEventListener('input', render));
+    $('addAccessory').addEventListener('click', () => addAccessory());
+    $('clear').addEventListener('click', () => {
+      document.querySelectorAll('input:not([type=date]), textarea').forEach(el => el.value = '');
+      $('accessoryList').innerHTML = '';
+      addAccessory();
+      $('dateInput').value = localISO;
+      render();
+    });
+    $('print').addEventListener('click', () => window.print());
+    addAccessory();
+  </script>
+</body>
+</html>
